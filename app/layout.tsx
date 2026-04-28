@@ -5,6 +5,9 @@ export const metadata: Metadata = {
   title: "Voz Coach",
   description: "Entrenador de voz personal con análisis en tiempo real",
   manifest: "/manifest.json",
+  icons: {
+    apple: "/apple-touch-icon.png",
+  },
   appleWebApp: {
     capable: true,
     statusBarStyle: "default",

@@ -92,7 +92,10 @@ export default function Home() {
   const [pitch, setPitch] = useState<number | null>(null);
   const [stability, setStability] = useState<number | null>(null);
   const [depth, setDepth] = useState<number | null>(null);
-  const [feedback, setFeedback] = useState<string>("");
+  const [feedback, setFeedback] = useState<string>(() => {
+    if (typeof window === "undefined") return "";
+    try { return localStorage.getItem("vc-last-feedback") || ""; } catch { return ""; }
+  });
   const [feedbackLoading, setFeedbackLoading] = useState(false);
   const [sessions, setSessions] = useState<Session[]>([]);
   const [doneToday, setDoneToday] = useState<string[]>([]);
@@ -181,6 +184,7 @@ export default function Home() {
 
   const startRecording = useCallback(async () => {
     setFeedback("");
+    try { localStorage.removeItem("vc-last-feedback"); } catch {}
     setStatus("Solicitando micrófono…");
     let stream: MediaStream;
     try {
@@ -255,11 +259,9 @@ export default function Home() {
         body: JSON.stringify({ kind: "session", session }),
       });
       const data = await res.json();
-      if (data.error) {
-        setFeedback("Error: " + data.error);
-      } else {
-        setFeedback(data.text || "Sin respuesta");
-      }
+      const text = data.error ? "Error: " + data.error : (data.text || "Sin respuesta");
+      setFeedback(text);
+      try { localStorage.setItem("vc-last-feedback", text); } catch {}
     } catch (e: any) {
       setFeedback("Error de conexión: " + (e?.message || "desconocido"));
     } finally {

@@ -483,7 +483,7 @@ export default function Home() {
             disabled={coachLoading || sessions.length < 2}
             className="w-full py-3 bg-paper border border-line rounded-lg text-sm disabled:opacity-50"
           >
-            {coachLoading ? "Analizando…" : "Analizar mi progreso con Claude"}
+            {coachLoading ? "Analizando…" : "Analizar mi progreso con IA"}
           </button>
           {coachMsg && (
             <div className="mt-3 p-3 bg-blue-50 rounded-lg text-sm leading-relaxed text-blue-900 whitespace-pre-wrap">

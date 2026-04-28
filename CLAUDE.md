@@ -19,14 +19,14 @@ For microphone testing in dev, use Chrome or Safari. iOS Safari requires HTTPS i
 This is a single-page Next.js 14 App Router app. There are only two source files that matter:
 
 - [app/page.tsx](app/page.tsx) — the entire client-side UI and audio analysis logic
-- [app/api/coach/route.ts](app/api/coach/route.ts) — the only server-side route; calls Claude API
+- [app/api/coach/route.ts](app/api/coach/route.ts) — the only server-side route; calls OpenAI API
 
 ### Data flow
 
 1. User records audio → Web Audio API (`AudioContext` + `AnalyserNode`) runs in a `requestAnimationFrame` loop inside `page.tsx`
 2. On stop, metrics are computed client-side (avgVol, avgPitch via autocorrelation, stability via pitch variance, depth via FFT low-frequency ratio) and saved to `localStorage`
 3. `page.tsx` POSTs to `/api/coach` with `{ kind, session | sessions }`
-4. The route builds a Spanish-language prompt and calls `claude-sonnet-4-6` with `max_tokens: 600`
+4. The route builds a Spanish-language prompt and calls `gpt-4.1-mini` with `max_tokens: 600`
 5. Response text is rendered directly in the UI
 
 ### Three request kinds to `/api/coach`
@@ -60,7 +60,7 @@ Custom Tailwind colors defined in [tailwind.config.js](tailwind.config.js):
 
 ## Environment
 
-Single required env var: `ANTHROPIC_API_KEY`. Copy `.env.example` to `.env.local` for local dev.
+Single required env var: `OPENAI_API_KEY`. Copy `.env.example` to `.env.local` for local dev.
 
 ## Rules
 - Do NOT create AGENTS.md

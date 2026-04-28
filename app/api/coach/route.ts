@@ -1,5 +1,5 @@
 import { NextRequest, NextResponse } from "next/server";
-import Anthropic from "@anthropic-ai/sdk";
+import OpenAI from "openai";
 
 export const runtime = "nodejs";
 export const maxDuration = 30;
@@ -60,9 +60,9 @@ Dime en máximo 6 frases: 1) qué patrón ves a lo largo del tiempo, 2) qué mé
 }
 
 export async function POST(req: NextRequest) {
-  if (!process.env.ANTHROPIC_API_KEY) {
+  if (!process.env.OPENAI_API_KEY) {
     return NextResponse.json(
-      { error: "Falta ANTHROPIC_API_KEY en variables de entorno" },
+      { error: "Falta OPENAI_API_KEY en variables de entorno" },
       { status: 500 }
     );
   }
@@ -88,22 +88,19 @@ export async function POST(req: NextRequest) {
   }
 
   try {
-    const client = new Anthropic({ apiKey: process.env.ANTHROPIC_API_KEY });
-    const response = await client.messages.create({
-      model: "claude-sonnet-4-6",
+    const client = new OpenAI({ apiKey: process.env.OPENAI_API_KEY });
+    const response = await client.chat.completions.create({
+      model: "gpt-4.1-mini",
       max_tokens: 600,
       messages: [{ role: "user", content: prompt }],
     });
 
-    const text = response.content
-      .filter((b) => b.type === "text")
-      .map((b: any) => b.text)
-      .join("\n");
+    const text = response.choices[0]?.message?.content ?? "";
 
     return NextResponse.json({ text });
   } catch (e: any) {
     return NextResponse.json(
-      { error: e?.message || "Error llamando a Claude API" },
+      { error: e?.message || "Error llamando a OpenAI API" },
       { status: 500 }
     );
   }

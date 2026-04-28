@@ -92,10 +92,7 @@ export default function Home() {
   const [pitch, setPitch] = useState<number | null>(null);
   const [stability, setStability] = useState<number | null>(null);
   const [depth, setDepth] = useState<number | null>(null);
-  const [feedback, setFeedback] = useState<string>(() => {
-    if (typeof window === "undefined") return "";
-    try { return localStorage.getItem("vc-last-feedback") || ""; } catch { return ""; }
-  });
+  const [feedback, setFeedback] = useState<string>("");
   const [feedbackLoading, setFeedbackLoading] = useState(false);
   const [sessions, setSessions] = useState<Session[]>([]);
   const [doneToday, setDoneToday] = useState<string[]>([]);
@@ -120,6 +117,8 @@ export default function Home() {
       const today = new Date().toDateString();
       const rawDay = localStorage.getItem("vc-daily-" + today);
       if (rawDay) setDoneToday(JSON.parse(rawDay));
+      const lastFeedback = localStorage.getItem("vc-last-feedback");
+      if (lastFeedback) setFeedback(lastFeedback);
     } catch (e) {}
   }, []);
 
